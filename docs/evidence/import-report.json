@@ -1,13 +1,13 @@
 {
   "report_version": "1.0",
-  "job_id": "d8bf3c2a-59c6-4da6-b6fe-f6e77e8c7f28",
+  "job_id": "5cd7cafc-f26c-49e3-9ad4-ff15a94886de",
   "org_id": "7f3a5c21-6c1e-4a3b-9d2f-1a2b3c4d5e60",
   "site_id": "7f3a5c21-6c1e-4a3b-9d2f-1a2b3c4d5e61",
   "source_filename": "history_members.xlsx",
-  "source_sha256": "e8a67a4485316e09d8571b44d678c3e47371a9bbd9387874b420228fe14ddfe9",
+  "source_sha256": "89a8b5ac8efcffc02e687d08609f0201392bb045bcb345b6fd024053698ec282",
   "status": "succeeded",
-  "started_at": "2026-12-08T14:14:43.096514",
-  "finished_at": "2026-12-08T14:14:43.334729",
+  "started_at": "2026-12-08T14:25:51.926505",
+  "finished_at": "2026-12-08T14:25:52.117239",
   "counts": {
     "company_rows": 100,
     "contact_rows": 260,

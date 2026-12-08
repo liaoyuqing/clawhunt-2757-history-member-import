@@ -25,7 +25,7 @@ project/
 │   ├── completeness_check.py   # 独立完整度计算脚本（不 import 被测包）
 │   └── evidence_run.py         # 一键重建 docs/evidence 下全部证据
 ├── migrations/                 # Alembic 初始迁移（生产 PG16 用）
-├── tests/                      # pytest：工厂、映射、E2E、完整度对账、轮询超时、迁移
+├── tests/                      # pytest：工厂、映射、E2E、完整度对账、轮询超时、鉴权、上传上限、迁移
 ├── samples/                    # 已生成的 Excel 样例 + manifest.json
 └── docs/evidence/              # pytest 输出、报告样例、独立核算输出、抽样比对、慢任务日志
 ```
@@ -69,7 +69,7 @@ python scripts/evidence_run.py --out docs/evidence
 
 | 方法 | 路径 | 作用 | 关键返回 |
 | --- | --- | --- | --- |
-| POST | `/admin/import/uploads` | 上传 Excel（≤5 MB），解析工作表与表头 | `upload_id`、`sha256`、`sheets[]`、`suggested_mapping` |
+| POST | `/admin/import/uploads` | 上传 Excel（服务端强制 5 MB 上限，超限 413，且不回显落盘路径），解析工作表与表头 | `upload_id`、`sha256`、`sheets[]`、`suggested_mapping` |
 | POST | `/admin/import/previews` | 字段映射预览（干跑，不落库） | `issues[]`、`blocking_issue_count`、`preview`（预测行数）、`sample_rows` |
 | POST | `/admin/import/jobs` | 创建导入任务（阻塞项存在时 422） | `job_id`、`status`、`poll.max_attempts`、`poll.interval_seconds` |
 | GET | `/admin/import/jobs/{id}` | 轮询任务状态与计数 | `status`、`progress`、`counts`、`failure_reason` |
@@ -165,6 +165,7 @@ python -m pytest -q
 | `tests/test_completeness_parity.py` | 独立脚本不 import 被测包、计数与错误行一致、比率 6 位小数、负向对照（改一行即报差异）、CLI 退出码 |
 | `tests/test_slow_job_timeout.py` | 默认 60×2s、终态即返回、恰好 60 次后超时、最后不 sleep、真实慢任务超时后仍能成功、卡死状态源被明确报错 |
 | `tests/test_auth.py` | 未配置令牌时所有 admin 路由 503（坏 JSON 也不会被解析）、`/healthz` 标 unconfigured；配置令牌后 401/404 行为不变 |
+| `tests/test_upload_limits.py` | 5MB+4 字节 → 413 且响应不含服务端路径；恰好 5MB 不被 413 拦截（内容解析失败 400） |
 | `tests/test_migrations.py` | 迁移建表与模型一致、可回滚 |
 
 ## 证据
