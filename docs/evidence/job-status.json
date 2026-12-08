@@ -1,0 +1,251 @@
+{
+  "upload": {
+    "upload_id": "7da7835a-7861-4f19-ab1a-f8dac7dc7a72",
+    "filename": "history_members.xlsx",
+    "sha256": "badf11a512a876c47204ef381d7de1b61de7f3aff5243c3e2e9cbbdf4a8cf982",
+    "size_bytes": 22311,
+    "sheets": [
+      {
+        "name": "企业档案",
+        "columns": [
+          "企业名称",
+          "统一社会信用代码",
+          "产业方向",
+          "会籍档位",
+          "所在城市",
+          "会员起始日期"
+        ],
+        "row_count": 100,
+        "mapped_fields": {},
+        "unmapped_columns": [
+          "企业名称",
+          "统一社会信用代码",
+          "产业方向",
+          "会籍档位",
+          "所在城市",
+          "会员起始日期"
+        ]
+      },
+      {
+        "name": "联系人",
+        "columns": [
+          "企业名称",
+          "统一社会信用代码",
+          "联系人姓名",
+          "联系人手机号",
+          "联系人邮箱",
+          "是否主联系人"
+        ],
+        "row_count": 260,
+        "mapped_fields": {},
+        "unmapped_columns": [
+          "企业名称",
+          "统一社会信用代码",
+          "联系人姓名",
+          "联系人手机号",
+          "联系人邮箱",
+          "是否主联系人"
+        ]
+      }
+    ],
+    "suggested_mapping": {
+      "企业档案": {
+        "company_name": "企业名称",
+        "credit_code": "统一社会信用代码",
+        "industry_direction": "产业方向",
+        "membership_tier": "会籍档位",
+        "city": "所在城市",
+        "member_since": "会员起始日期"
+      },
+      "联系人": {
+        "company_name": "企业名称",
+        "credit_code": "统一社会信用代码",
+        "contact_name": "联系人姓名",
+        "contact_phone": "联系人手机号",
+        "contact_email": "联系人邮箱",
+        "is_primary": "是否主联系人"
+      }
+    }
+  },
+  "preview": {
+    "upload_id": "7da7835a-7861-4f19-ab1a-f8dac7dc7a72",
+    "mapping": {
+      "sheets": {
+        "企业档案": {
+          "company_name": "企业名称",
+          "credit_code": "统一社会信用代码",
+          "industry_direction": "产业方向",
+          "membership_tier": "会籍档位",
+          "city": "所在城市",
+          "member_since": "会员起始日期"
+        },
+        "联系人": {
+          "company_name": "企业名称",
+          "credit_code": "统一社会信用代码",
+          "contact_name": "联系人姓名",
+          "contact_phone": "联系人手机号",
+          "contact_email": "联系人邮箱",
+          "is_primary": "是否主联系人"
+        }
+      }
+    },
+    "sheets": [
+      {
+        "name": "企业档案",
+        "columns": [
+          "企业名称",
+          "统一社会信用代码",
+          "产业方向",
+          "会籍档位",
+          "所在城市",
+          "会员起始日期"
+        ],
+        "row_count": 100,
+        "mapped_fields": {
+          "company_name": "企业名称",
+          "credit_code": "统一社会信用代码",
+          "industry_direction": "产业方向",
+          "membership_tier": "会籍档位",
+          "city": "所在城市",
+          "member_since": "会员起始日期"
+        },
+        "unmapped_columns": []
+      },
+      {
+        "name": "联系人",
+        "columns": [
+          "企业名称",
+          "统一社会信用代码",
+          "联系人姓名",
+          "联系人手机号",
+          "联系人邮箱",
+          "是否主联系人"
+        ],
+        "row_count": 260,
+        "mapped_fields": {
+          "company_name": "企业名称",
+          "credit_code": "统一社会信用代码",
+          "contact_name": "联系人姓名",
+          "contact_phone": "联系人手机号",
+          "contact_email": "联系人邮箱",
+          "is_primary": "是否主联系人"
+        },
+        "unmapped_columns": []
+      }
+    ],
+    "coverage": {
+      "企业档案": {
+        "required": [
+          "company_name",
+          "credit_code",
+          "industry_direction",
+          "membership_tier"
+        ],
+        "mapped": [
+          "company_name",
+          "credit_code",
+          "industry_direction",
+          "membership_tier"
+        ],
+        "missing": []
+      },
+      "联系人": {
+        "required": [
+          "contact_name",
+          "credit_code"
+        ],
+        "mapped": [
+          "contact_name",
+          "credit_code"
+        ],
+        "missing": []
+      }
+    },
+    "issues": [],
+    "blocking_issue_count": 0,
+    "preview": {
+      "companies": {
+        "rows": 100,
+        "valid": 92,
+        "invalid_credit_code": 5,
+        "duplicate": 3
+      },
+      "contacts": {
+        "rows": 260,
+        "importable": 260,
+        "missing_phone": 6,
+        "skipped": 0
+      },
+      "error_rows": 8
+    },
+    "sample_rows": {
+      "企业档案": [
+        {
+          "row": 2,
+          "values": {
+            "company_name": "蓝湾产业服务有限公司",
+            "credit_code": "91320111RKG14DNEM5",
+            "industry_direction": "绿色能源",
+            "membership_tier": "金卡",
+            "city": "南京江北新区",
+            "member_since": "2025-12-10T00:00:00"
+          }
+        },
+        {
+          "row": 3,
+          "values": {
+            "company_name": "拓界产业服务有限公司",
+            "credit_code": "91510109FWYC7B4Y32",
+            "industry_direction": "数字内容",
+            "membership_tier": "基础",
+            "city": "成都高新区",
+            "member_since": "2023-10-04T00:00:00"
+          }
+        }
+      ],
+      "联系人": [
+        {
+          "row": 2,
+          "values": {
+            "company_name": "蓝湾产业服务有限公司",
+            "credit_code": "91320111RKG14DNEM5",
+            "contact_name": "张靖",
+            "contact_phone": "13000104729",
+            "contact_email": "member000@example.com",
+            "is_primary": "是"
+          }
+        },
+        {
+          "row": 3,
+          "values": {
+            "company_name": "蓝湾产业服务有限公司",
+            "credit_code": "91320111RKG14DNEM5",
+            "contact_name": "王靖",
+            "contact_phone": "15000112648",
+            "contact_email": "member001@example.com",
+            "is_primary": "否"
+          }
+        }
+      ]
+    }
+  },
+  "job": {
+    "job_id": "9816d409-0695-494b-b07d-cb99812210b8",
+    "status": "succeeded",
+    "progress": {
+      "processed_rows": 360,
+      "total_rows": 360,
+      "percent": 100.0
+    },
+    "counts": {
+      "companies_imported": 92,
+      "contacts_imported": 260,
+      "contacts_missing_phone": 6,
+      "contacts_skipped": 0,
+      "error_rows": 8
+    },
+    "failure_reason": null,
+    "started_at": "2026-12-08T13:10:05.934098",
+    "finished_at": "2026-12-08T13:10:06.091633"
+  }
+}

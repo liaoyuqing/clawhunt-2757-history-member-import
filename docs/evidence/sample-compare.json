@@ -1,0 +1,487 @@
+{
+  "seed": 20260301,
+  "sample_size": 10,
+  "samples": [
+    {
+      "row": 42,
+      "credit_code": "915101094FR6EM25TC",
+      "checks": [
+        {
+          "field": "company_name",
+          "source": "恒屿数字科技有限公司",
+          "imported": "恒屿数字科技有限公司",
+          "ok": true
+        },
+        {
+          "field": "credit_code",
+          "source": "915101094FR6EM25TC",
+          "imported": "915101094FR6EM25TC",
+          "ok": true
+        },
+        {
+          "field": "industry_direction",
+          "source": "数字内容",
+          "imported": "数字内容",
+          "ok": true
+        },
+        {
+          "field": "membership_tier",
+          "source": "基础",
+          "imported": "基础",
+          "ok": true
+        },
+        {
+          "field": "city",
+          "source": "成都高新区",
+          "imported": "成都高新区",
+          "ok": true
+        },
+        {
+          "field": "member_since",
+          "source": "2023-10-16",
+          "imported": "2023-10-16",
+          "ok": true
+        },
+        {
+          "field": "contact_count",
+          "source": 3,
+          "imported": 3,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "row": 95,
+      "credit_code": "914403058A4B0W7P2B",
+      "checks": [
+        {
+          "field": "company_name",
+          "source": "青屿产业服务有限公司",
+          "imported": "青屿产业服务有限公司",
+          "ok": true
+        },
+        {
+          "field": "credit_code",
+          "source": "914403058A4B0W7P2B",
+          "imported": "914403058A4B0W7P2B",
+          "ok": true
+        },
+        {
+          "field": "industry_direction",
+          "source": "数字内容",
+          "imported": "数字内容",
+          "ok": true
+        },
+        {
+          "field": "membership_tier",
+          "source": "基础",
+          "imported": "基础",
+          "ok": true
+        },
+        {
+          "field": "city",
+          "source": "深圳南山区",
+          "imported": "深圳南山区",
+          "ok": true
+        },
+        {
+          "field": "member_since",
+          "source": "2021-02-24",
+          "imported": "2021-02-24",
+          "ok": true
+        },
+        {
+          "field": "contact_count",
+          "source": 3,
+          "imported": 3,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "row": 22,
+      "credit_code": "914403053DL932XGDR",
+      "checks": [
+        {
+          "field": "company_name",
+          "source": "智谷绿色能源有限公司",
+          "imported": "智谷绿色能源有限公司",
+          "ok": true
+        },
+        {
+          "field": "credit_code",
+          "source": "914403053DL932XGDR",
+          "imported": "914403053DL932XGDR",
+          "ok": true
+        },
+        {
+          "field": "industry_direction",
+          "source": "低空经济",
+          "imported": "低空经济",
+          "ok": true
+        },
+        {
+          "field": "membership_tier",
+          "source": "金卡",
+          "imported": "金卡",
+          "ok": true
+        },
+        {
+          "field": "city",
+          "source": "深圳南山区",
+          "imported": "深圳南山区",
+          "ok": true
+        },
+        {
+          "field": "member_since",
+          "source": "2021-08-14",
+          "imported": "2021-08-14",
+          "ok": true
+        },
+        {
+          "field": "contact_count",
+          "source": 2,
+          "imported": 2,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "row": 23,
+      "credit_code": "913201113TD54T8KJU",
+      "checks": [
+        {
+          "field": "company_name",
+          "source": "凝川绿色能源有限公司",
+          "imported": "凝川绿色能源有限公司",
+          "ok": true
+        },
+        {
+          "field": "credit_code",
+          "source": "913201113TD54T8KJU",
+          "imported": "913201113TD54T8KJU",
+          "ok": true
+        },
+        {
+          "field": "industry_direction",
+          "source": "数字内容",
+          "imported": "数字内容",
+          "ok": true
+        },
+        {
+          "field": "membership_tier",
+          "source": "基础",
+          "imported": "基础",
+          "ok": true
+        },
+        {
+          "field": "city",
+          "source": "南京江北新区",
+          "imported": "南京江北新区",
+          "ok": true
+        },
+        {
+          "field": "member_since",
+          "source": "2025-06-16",
+          "imported": "2025-06-16",
+          "ok": true
+        },
+        {
+          "field": "contact_count",
+          "source": 3,
+          "imported": 3,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "row": 90,
+      "credit_code": "91320111UQAR46CELG",
+      "checks": [
+        {
+          "field": "company_name",
+          "source": "朗润数字科技有限公司",
+          "imported": "朗润数字科技有限公司",
+          "ok": true
+        },
+        {
+          "field": "credit_code",
+          "source": "91320111UQAR46CELG",
+          "imported": "91320111UQAR46CELG",
+          "ok": true
+        },
+        {
+          "field": "industry_direction",
+          "source": "低空经济",
+          "imported": "低空经济",
+          "ok": true
+        },
+        {
+          "field": "membership_tier",
+          "source": "金卡",
+          "imported": "金卡",
+          "ok": true
+        },
+        {
+          "field": "city",
+          "source": "南京江北新区",
+          "imported": "南京江北新区",
+          "ok": true
+        },
+        {
+          "field": "member_since",
+          "source": "2025-12-02",
+          "imported": "2025-12-02",
+          "ok": true
+        },
+        {
+          "field": "contact_count",
+          "source": 2,
+          "imported": 2,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "row": 38,
+      "credit_code": "9151010948NTAJ86P4",
+      "checks": [
+        {
+          "field": "company_name",
+          "source": "凝川数字科技有限公司",
+          "imported": "凝川数字科技有限公司",
+          "ok": true
+        },
+        {
+          "field": "credit_code",
+          "source": "9151010948NTAJ86P4",
+          "imported": "9151010948NTAJ86P4",
+          "ok": true
+        },
+        {
+          "field": "industry_direction",
+          "source": "低空经济",
+          "imported": "低空经济",
+          "ok": true
+        },
+        {
+          "field": "membership_tier",
+          "source": "金卡",
+          "imported": "金卡",
+          "ok": true
+        },
+        {
+          "field": "city",
+          "source": "成都高新区",
+          "imported": "成都高新区",
+          "ok": true
+        },
+        {
+          "field": "member_since",
+          "source": "2023-04-06",
+          "imported": "2023-04-06",
+          "ok": true
+        },
+        {
+          "field": "contact_count",
+          "source": 3,
+          "imported": 3,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "row": 85,
+      "credit_code": "91420115JEYKBEPG2B",
+      "checks": [
+        {
+          "field": "company_name",
+          "source": "朗润智能制造有限公司",
+          "imported": "朗润智能制造有限公司",
+          "ok": true
+        },
+        {
+          "field": "credit_code",
+          "source": "91420115JEYKBEPG2B",
+          "imported": "91420115JEYKBEPG2B",
+          "ok": true
+        },
+        {
+          "field": "industry_direction",
+          "source": "文旅融合",
+          "imported": "文旅融合",
+          "ok": true
+        },
+        {
+          "field": "membership_tier",
+          "source": "银卡",
+          "imported": "银卡",
+          "ok": true
+        },
+        {
+          "field": "city",
+          "source": "武汉东湖高新区",
+          "imported": "武汉东湖高新区",
+          "ok": true
+        },
+        {
+          "field": "member_since",
+          "source": "2024-11-11",
+          "imported": "2024-11-11",
+          "ok": true
+        },
+        {
+          "field": "contact_count",
+          "source": 3,
+          "imported": 3,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "row": 55,
+      "credit_code": "9144030562FNEC7B5A",
+      "checks": [
+        {
+          "field": "company_name",
+          "source": "拓界智能制造有限公司",
+          "imported": "拓界智能制造有限公司",
+          "ok": true
+        },
+        {
+          "field": "credit_code",
+          "source": "9144030562FNEC7B5A",
+          "imported": "9144030562FNEC7B5A",
+          "ok": true
+        },
+        {
+          "field": "industry_direction",
+          "source": "低空经济",
+          "imported": "低空经济",
+          "ok": true
+        },
+        {
+          "field": "membership_tier",
+          "source": "金卡",
+          "imported": "金卡",
+          "ok": true
+        },
+        {
+          "field": "city",
+          "source": "深圳南山区",
+          "imported": "深圳南山区",
+          "ok": true
+        },
+        {
+          "field": "member_since",
+          "source": "2021-08-22",
+          "imported": "2021-08-22",
+          "ok": true
+        },
+        {
+          "field": "contact_count",
+          "source": 3,
+          "imported": 3,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "row": 68,
+      "credit_code": "91420115C25AH95HNF",
+      "checks": [
+        {
+          "field": "company_name",
+          "source": "恒屿产业服务有限公司",
+          "imported": "恒屿产业服务有限公司",
+          "ok": true
+        },
+        {
+          "field": "credit_code",
+          "source": "91420115C25AH95HNF",
+          "imported": "91420115C25AH95HNF",
+          "ok": true
+        },
+        {
+          "field": "industry_direction",
+          "source": "跨境电商",
+          "imported": "跨境电商",
+          "ok": true
+        },
+        {
+          "field": "membership_tier",
+          "source": "银卡",
+          "imported": "银卡",
+          "ok": true
+        },
+        {
+          "field": "city",
+          "source": "武汉东湖高新区",
+          "imported": "武汉东湖高新区",
+          "ok": true
+        },
+        {
+          "field": "member_since",
+          "source": "2024-11-07",
+          "imported": "2024-11-07",
+          "ok": true
+        },
+        {
+          "field": "contact_count",
+          "source": 3,
+          "imported": 3,
+          "ok": true
+        }
+      ]
+    },
+    {
+      "row": 17,
+      "credit_code": "913201111YANF7LG48",
+      "checks": [
+        {
+          "field": "company_name",
+          "source": "澜川产业服务有限公司",
+          "imported": "澜川产业服务有限公司",
+          "ok": true
+        },
+        {
+          "field": "credit_code",
+          "source": "913201111YANF7LG48",
+          "imported": "913201111YANF7LG48",
+          "ok": true
+        },
+        {
+          "field": "industry_direction",
+          "source": "生物医药",
+          "imported": "生物医药",
+          "ok": true
+        },
+        {
+          "field": "membership_tier",
+          "source": "基础",
+          "imported": "基础",
+          "ok": true
+        },
+        {
+          "field": "city",
+          "source": "南京江北新区",
+          "imported": "南京江北新区",
+          "ok": true
+        },
+        {
+          "field": "member_since",
+          "source": "2025-06-20",
+          "imported": "2025-06-20",
+          "ok": true
+        },
+        {
+          "field": "contact_count",
+          "source": 3,
+          "imported": 3,
+          "ok": true
+        }
+      ]
+    }
+  ],
+  "ok": true
+}

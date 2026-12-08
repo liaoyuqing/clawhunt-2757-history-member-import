@@ -1,0 +1,24 @@
+﻿record_type,sheet,row_number,field_key,field_label,non_empty,total,ratio,company_name,credit_code,reason_code,reason
+summary,,,company_rows,,100,,,,,,
+summary,,,contact_rows,,260,,,,,,
+summary,,,companies_imported,,92,,,,,,
+summary,,,companies_rejected,,8,,,,,,
+summary,,,error_rows,,8,,,,,,
+summary,,,contacts_imported,,260,,,,,,
+summary,,,contacts_missing_phone,,6,,,,,,
+summary,,,contacts_skipped,,0,,,,,,
+completeness,,,company_name,企业名称,92,92,1.000000,,,,
+completeness,,,credit_code,统一社会信用代码,92,92,1.000000,,,,
+completeness,,,industry_direction,产业方向,92,92,1.000000,,,,
+completeness,,,membership_tier,会籍档位,92,92,1.000000,,,,
+completeness,,,contact_name,联系人姓名,260,260,1.000000,,,,
+completeness,,,contact_phone,联系人手机号,254,260,0.976923,,,,
+completeness,,,overall,六项关键字段总体,882,888,0.993243,,,,
+error,企业档案,11,,,,,,比邻绿色能源有限公司,914201154AMUTUYHWC0,CREDIT_CODE_INVALID,统一社会信用代码长度应为 18 位，实际 19 位
+error,企业档案,15,,,,,,归禾绿色能源有限公司,91320594LDNMIA9EF8,CREDIT_CODE_INVALID,统一社会信用代码含非法字符：I（须为 GB 32100 大写字符集）
+error,企业档案,37,,,,,,澄海绿色能源有限公司,91330110EMGR9G8JD9,CREDIT_CODE_INVALID,统一社会信用代码校验位不匹配（期望 8，实际 9）
+error,企业档案,44,,,,,,百川绿色能源有限公司,91510109W6CL40C7M,CREDIT_CODE_INVALID,统一社会信用代码长度应为 18 位，实际 17 位
+error,企业档案,71,,,,,,汇岭绿色能源有限公司,91320111EB0RLU5E28,COMPANY_DUPLICATE,重复企业：统一社会信用代码已出现在第 46 行（汇岭绿色能源有限公司）
+error,企业档案,74,,,,,,长风绿色能源有限公司,913201117Ra6LJDETD,CREDIT_CODE_INVALID,统一社会信用代码含非法字符：a（须为 GB 32100 大写字符集）
+error,企业档案,86,,,,,,朗润智能制造有限公司,91420115JEYKBEPG2B,COMPANY_DUPLICATE,重复企业：统一社会信用代码已出现在第 85 行（朗润智能制造有限公司）
+error,企业档案,94,,,,,,凝川产业服务有限公司,91420115KGYN48MMH9,COMPANY_DUPLICATE,重复企业：统一社会信用代码已出现在第 82 行（凝川产业服务有限公司）

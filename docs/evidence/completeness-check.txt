@@ -1,0 +1,9 @@
+独立重算：企业 92 家，联系人 260 人，缺手机号 6 人
+  company_name           92/92   ratio=1.000000
+  credit_code            92/92   ratio=1.000000
+  industry_direction     92/92   ratio=1.000000
+  membership_tier        92/92   ratio=1.000000
+  contact_name          260/260  ratio=1.000000
+  contact_phone         254/260  ratio=0.976923
+  总体 ratio=0.993243
+比对项 37 个，差异 0 个

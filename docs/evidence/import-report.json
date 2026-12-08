@@ -1,0 +1,167 @@
+{
+  "report_version": "1.0",
+  "job_id": "9816d409-0695-494b-b07d-cb99812210b8",
+  "org_id": "7f3a5c21-6c1e-4a3b-9d2f-1a2b3c4d5e60",
+  "site_id": "7f3a5c21-6c1e-4a3b-9d2f-1a2b3c4d5e61",
+  "source_filename": "history_members.xlsx",
+  "source_sha256": "badf11a512a876c47204ef381d7de1b61de7f3aff5243c3e2e9cbbdf4a8cf982",
+  "status": "succeeded",
+  "started_at": "2026-12-08T13:10:05.934098",
+  "finished_at": "2026-12-08T13:10:06.091633",
+  "counts": {
+    "company_rows": 100,
+    "contact_rows": 260,
+    "companies_imported": 92,
+    "companies_in_db": 92,
+    "companies_rejected": 8,
+    "error_rows": 8,
+    "contacts_imported": 260,
+    "contacts_missing_phone": 6,
+    "contacts_skipped": 0
+  },
+  "completeness": {
+    "denominators": {
+      "companies": 92,
+      "contacts": 260
+    },
+    "fields": [
+      {
+        "key": "company_name",
+        "label": "企业名称",
+        "level": "company",
+        "non_empty": 92,
+        "total": 92,
+        "ratio": "1.000000"
+      },
+      {
+        "key": "credit_code",
+        "label": "统一社会信用代码",
+        "level": "company",
+        "non_empty": 92,
+        "total": 92,
+        "ratio": "1.000000"
+      },
+      {
+        "key": "industry_direction",
+        "label": "产业方向",
+        "level": "company",
+        "non_empty": 92,
+        "total": 92,
+        "ratio": "1.000000"
+      },
+      {
+        "key": "membership_tier",
+        "label": "会籍档位",
+        "level": "company",
+        "non_empty": 92,
+        "total": 92,
+        "ratio": "1.000000"
+      },
+      {
+        "key": "contact_name",
+        "label": "联系人姓名",
+        "level": "contact",
+        "non_empty": 260,
+        "total": 260,
+        "ratio": "1.000000"
+      },
+      {
+        "key": "contact_phone",
+        "label": "联系人手机号",
+        "level": "contact",
+        "non_empty": 254,
+        "total": 260,
+        "ratio": "0.976923"
+      }
+    ],
+    "overall": {
+      "non_empty": 882,
+      "total": 888,
+      "ratio": "0.993243"
+    }
+  },
+  "errors": [
+    {
+      "sheet": "企业档案",
+      "row": 11,
+      "reason_code": "CREDIT_CODE_INVALID",
+      "reason": "统一社会信用代码长度应为 18 位，实际 19 位",
+      "company_name": "比邻绿色能源有限公司",
+      "credit_code": "914201154AMUTUYHWC0"
+    },
+    {
+      "sheet": "企业档案",
+      "row": 15,
+      "reason_code": "CREDIT_CODE_INVALID",
+      "reason": "统一社会信用代码含非法字符：I（须为 GB 32100 大写字符集）",
+      "company_name": "归禾绿色能源有限公司",
+      "credit_code": "91320594LDNMIA9EF8"
+    },
+    {
+      "sheet": "企业档案",
+      "row": 37,
+      "reason_code": "CREDIT_CODE_INVALID",
+      "reason": "统一社会信用代码校验位不匹配（期望 8，实际 9）",
+      "company_name": "澄海绿色能源有限公司",
+      "credit_code": "91330110EMGR9G8JD9"
+    },
+    {
+      "sheet": "企业档案",
+      "row": 44,
+      "reason_code": "CREDIT_CODE_INVALID",
+      "reason": "统一社会信用代码长度应为 18 位，实际 17 位",
+      "company_name": "百川绿色能源有限公司",
+      "credit_code": "91510109W6CL40C7M"
+    },
+    {
+      "sheet": "企业档案",
+      "row": 71,
+      "reason_code": "COMPANY_DUPLICATE",
+      "reason": "重复企业：统一社会信用代码已出现在第 46 行（汇岭绿色能源有限公司）",
+      "company_name": "汇岭绿色能源有限公司",
+      "credit_code": "91320111EB0RLU5E28"
+    },
+    {
+      "sheet": "企业档案",
+      "row": 74,
+      "reason_code": "CREDIT_CODE_INVALID",
+      "reason": "统一社会信用代码含非法字符：a（须为 GB 32100 大写字符集）",
+      "company_name": "长风绿色能源有限公司",
+      "credit_code": "913201117Ra6LJDETD"
+    },
+    {
+      "sheet": "企业档案",
+      "row": 86,
+      "reason_code": "COMPANY_DUPLICATE",
+      "reason": "重复企业：统一社会信用代码已出现在第 85 行（朗润智能制造有限公司）",
+      "company_name": "朗润智能制造有限公司",
+      "credit_code": "91420115JEYKBEPG2B"
+    },
+    {
+      "sheet": "企业档案",
+      "row": 94,
+      "reason_code": "COMPANY_DUPLICATE",
+      "reason": "重复企业：统一社会信用代码已出现在第 82 行（凝川产业服务有限公司）",
+      "company_name": "凝川产业服务有限公司",
+      "credit_code": "91420115KGYN48MMH9"
+    }
+  ],
+  "mapping": {
+    "企业档案": {
+      "company_name": "企业名称",
+      "credit_code": "统一社会信用代码",
+      "industry_direction": "产业方向",
+      "membership_tier": "会籍档位",
+      "city": "所在城市",
+      "member_since": "会员起始日期"
+    },
+    "联系人": {
+      "company_name": "企业名称",
+      "credit_code": "统一社会信用代码",
+      "contact_name": "联系人姓名",
+      "contact_phone": "联系人手机号",
+      "contact_email": "联系人邮箱",
+      "is_primary": "是否主联系人"
+    }
+  }
+}

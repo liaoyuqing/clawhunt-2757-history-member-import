@@ -1,0 +1,438 @@
+{
+  "workbook": "history_members.xlsx",
+  "report": "import-report.json",
+  "ok": true,
+  "computed": {
+    "counts": {
+      "company_rows": 100,
+      "contact_rows": 260,
+      "companies_imported": 92,
+      "companies_rejected": 8,
+      "contacts_imported": 260,
+      "contacts_missing_phone": 6,
+      "error_rows": 8
+    },
+    "completeness": {
+      "fields": [
+        {
+          "key": "company_name",
+          "label": "企业名称",
+          "level": "company",
+          "non_empty": 92,
+          "total": 92,
+          "ratio": "1.000000"
+        },
+        {
+          "key": "credit_code",
+          "label": "统一社会信用代码",
+          "level": "company",
+          "non_empty": 92,
+          "total": 92,
+          "ratio": "1.000000"
+        },
+        {
+          "key": "industry_direction",
+          "label": "产业方向",
+          "level": "company",
+          "non_empty": 92,
+          "total": 92,
+          "ratio": "1.000000"
+        },
+        {
+          "key": "membership_tier",
+          "label": "会籍档位",
+          "level": "company",
+          "non_empty": 92,
+          "total": 92,
+          "ratio": "1.000000"
+        },
+        {
+          "key": "contact_name",
+          "label": "联系人姓名",
+          "level": "contact",
+          "non_empty": 260,
+          "total": 260,
+          "ratio": "1.000000"
+        },
+        {
+          "key": "contact_phone",
+          "label": "联系人手机号",
+          "level": "contact",
+          "non_empty": 254,
+          "total": 260,
+          "ratio": "0.976923"
+        }
+      ],
+      "overall": {
+        "non_empty": 882,
+        "total": 888,
+        "ratio": "0.993243"
+      }
+    }
+  },
+  "system": {
+    "counts": {
+      "company_rows": 100,
+      "contact_rows": 260,
+      "companies_imported": 92,
+      "companies_in_db": 92,
+      "companies_rejected": 8,
+      "error_rows": 8,
+      "contacts_imported": 260,
+      "contacts_missing_phone": 6,
+      "contacts_skipped": 0
+    },
+    "completeness": {
+      "denominators": {
+        "companies": 92,
+        "contacts": 260
+      },
+      "fields": [
+        {
+          "key": "company_name",
+          "label": "企业名称",
+          "level": "company",
+          "non_empty": 92,
+          "total": 92,
+          "ratio": "1.000000"
+        },
+        {
+          "key": "credit_code",
+          "label": "统一社会信用代码",
+          "level": "company",
+          "non_empty": 92,
+          "total": 92,
+          "ratio": "1.000000"
+        },
+        {
+          "key": "industry_direction",
+          "label": "产业方向",
+          "level": "company",
+          "non_empty": 92,
+          "total": 92,
+          "ratio": "1.000000"
+        },
+        {
+          "key": "membership_tier",
+          "label": "会籍档位",
+          "level": "company",
+          "non_empty": 92,
+          "total": 92,
+          "ratio": "1.000000"
+        },
+        {
+          "key": "contact_name",
+          "label": "联系人姓名",
+          "level": "contact",
+          "non_empty": 260,
+          "total": 260,
+          "ratio": "1.000000"
+        },
+        {
+          "key": "contact_phone",
+          "label": "联系人手机号",
+          "level": "contact",
+          "non_empty": 254,
+          "total": 260,
+          "ratio": "0.976923"
+        }
+      ],
+      "overall": {
+        "non_empty": 882,
+        "total": 888,
+        "ratio": "0.993243"
+      }
+    }
+  },
+  "checks": [
+    {
+      "name": "counts.company_rows",
+      "computed": 100,
+      "system": 100,
+      "ok": true
+    },
+    {
+      "name": "counts.contact_rows",
+      "computed": 260,
+      "system": 260,
+      "ok": true
+    },
+    {
+      "name": "counts.companies_imported",
+      "computed": 92,
+      "system": 92,
+      "ok": true
+    },
+    {
+      "name": "counts.companies_rejected",
+      "computed": 8,
+      "system": 8,
+      "ok": true
+    },
+    {
+      "name": "counts.contacts_imported",
+      "computed": 260,
+      "system": 260,
+      "ok": true
+    },
+    {
+      "name": "counts.contacts_missing_phone",
+      "computed": 6,
+      "system": 6,
+      "ok": true
+    },
+    {
+      "name": "counts.error_rows",
+      "computed": 8,
+      "system": 8,
+      "ok": true
+    },
+    {
+      "name": "completeness.company_name.non_empty",
+      "computed": 92,
+      "system": 92,
+      "ok": true
+    },
+    {
+      "name": "completeness.company_name.total",
+      "computed": 92,
+      "system": 92,
+      "ok": true
+    },
+    {
+      "name": "completeness.company_name.ratio",
+      "computed": "1.000000",
+      "system": "1.000000",
+      "ok": true
+    },
+    {
+      "name": "completeness.credit_code.non_empty",
+      "computed": 92,
+      "system": 92,
+      "ok": true
+    },
+    {
+      "name": "completeness.credit_code.total",
+      "computed": 92,
+      "system": 92,
+      "ok": true
+    },
+    {
+      "name": "completeness.credit_code.ratio",
+      "computed": "1.000000",
+      "system": "1.000000",
+      "ok": true
+    },
+    {
+      "name": "completeness.industry_direction.non_empty",
+      "computed": 92,
+      "system": 92,
+      "ok": true
+    },
+    {
+      "name": "completeness.industry_direction.total",
+      "computed": 92,
+      "system": 92,
+      "ok": true
+    },
+    {
+      "name": "completeness.industry_direction.ratio",
+      "computed": "1.000000",
+      "system": "1.000000",
+      "ok": true
+    },
+    {
+      "name": "completeness.membership_tier.non_empty",
+      "computed": 92,
+      "system": 92,
+      "ok": true
+    },
+    {
+      "name": "completeness.membership_tier.total",
+      "computed": 92,
+      "system": 92,
+      "ok": true
+    },
+    {
+      "name": "completeness.membership_tier.ratio",
+      "computed": "1.000000",
+      "system": "1.000000",
+      "ok": true
+    },
+    {
+      "name": "completeness.contact_name.non_empty",
+      "computed": 260,
+      "system": 260,
+      "ok": true
+    },
+    {
+      "name": "completeness.contact_name.total",
+      "computed": 260,
+      "system": 260,
+      "ok": true
+    },
+    {
+      "name": "completeness.contact_name.ratio",
+      "computed": "1.000000",
+      "system": "1.000000",
+      "ok": true
+    },
+    {
+      "name": "completeness.contact_phone.non_empty",
+      "computed": 254,
+      "system": 254,
+      "ok": true
+    },
+    {
+      "name": "completeness.contact_phone.total",
+      "computed": 260,
+      "system": 260,
+      "ok": true
+    },
+    {
+      "name": "completeness.contact_phone.ratio",
+      "computed": "0.976923",
+      "system": "0.976923",
+      "ok": true
+    },
+    {
+      "name": "completeness.overall.non_empty",
+      "computed": 882,
+      "system": 882,
+      "ok": true
+    },
+    {
+      "name": "completeness.overall.total",
+      "computed": 888,
+      "system": 888,
+      "ok": true
+    },
+    {
+      "name": "completeness.overall.ratio",
+      "computed": "0.993243",
+      "system": "0.993243",
+      "ok": true
+    },
+    {
+      "name": "errors.rows",
+      "computed": [
+        [
+          "企业档案",
+          11
+        ],
+        [
+          "企业档案",
+          15
+        ],
+        [
+          "企业档案",
+          37
+        ],
+        [
+          "企业档案",
+          44
+        ],
+        [
+          "企业档案",
+          71
+        ],
+        [
+          "企业档案",
+          74
+        ],
+        [
+          "企业档案",
+          86
+        ],
+        [
+          "企业档案",
+          94
+        ]
+      ],
+      "system": [
+        [
+          "企业档案",
+          11
+        ],
+        [
+          "企业档案",
+          15
+        ],
+        [
+          "企业档案",
+          37
+        ],
+        [
+          "企业档案",
+          44
+        ],
+        [
+          "企业档案",
+          71
+        ],
+        [
+          "企业档案",
+          74
+        ],
+        [
+          "企业档案",
+          86
+        ],
+        [
+          "企业档案",
+          94
+        ]
+      ],
+      "ok": true
+    },
+    {
+      "name": "errors.reason[企业档案!11]",
+      "computed": "CREDIT_CODE_INVALID",
+      "system": "CREDIT_CODE_INVALID",
+      "ok": true
+    },
+    {
+      "name": "errors.reason[企业档案!15]",
+      "computed": "CREDIT_CODE_INVALID",
+      "system": "CREDIT_CODE_INVALID",
+      "ok": true
+    },
+    {
+      "name": "errors.reason[企业档案!37]",
+      "computed": "CREDIT_CODE_INVALID",
+      "system": "CREDIT_CODE_INVALID",
+      "ok": true
+    },
+    {
+      "name": "errors.reason[企业档案!44]",
+      "computed": "CREDIT_CODE_INVALID",
+      "system": "CREDIT_CODE_INVALID",
+      "ok": true
+    },
+    {
+      "name": "errors.reason[企业档案!71]",
+      "computed": "COMPANY_DUPLICATE",
+      "system": "COMPANY_DUPLICATE",
+      "ok": true
+    },
+    {
+      "name": "errors.reason[企业档案!74]",
+      "computed": "CREDIT_CODE_INVALID",
+      "system": "CREDIT_CODE_INVALID",
+      "ok": true
+    },
+    {
+      "name": "errors.reason[企业档案!86]",
+      "computed": "COMPANY_DUPLICATE",
+      "system": "COMPANY_DUPLICATE",
+      "ok": true
+    },
+    {
+      "name": "errors.reason[企业档案!94]",
+      "computed": "COMPANY_DUPLICATE",
+      "system": "COMPANY_DUPLICATE",
+      "ok": true
+    }
+  ],
+  "diffs": []
+}
