@@ -29,7 +29,14 @@ def require_admin(
 ) -> None:
     settings: Settings = request.app.state.settings
     if settings.admin_token is None:
-        return
+        # Fail closed: an unconfigured deployment must not expose admin routes.
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail={
+                "code": "import_admin_token_missing",
+                "message": "未配置管理令牌：请设置环境变量 IMPORT_ADMIN_TOKEN 后重启服务；未配置时 /admin/import/* 一律 503。",
+            },
+        )
     provided = x_admin_token or ""
     if not hmac.compare_digest(provided, settings.admin_token):
         raise HTTPException(

@@ -60,12 +60,12 @@ python scripts/evidence_run.py --out docs/evidence
 服务起来后 `GET /healthz` 会返回当前轮询参数，可用于确认部署环境是否放宽了默认预算：
 
 ```json
-{"status": "ok", "poll": {"max_attempts": 60, "interval_seconds": 2.0}}
+{"status": "ok", "admin_auth": "configured", "poll": {"max_attempts": 60, "interval_seconds": 2.0}}
 ```
 
 ## 接口契约
 
-所有 `/admin/import/*` 端点都要求请求头 `X-Admin-Token`（未配置令牌时放行，便于本地演示）。
+所有 `/admin/import/*` 端点都要求请求头 `X-Admin-Token`，未配置 `IMPORT_ADMIN_TOKEN` 时**一律 503**（`import_admin_token_missing`），且在读取请求体之前就拒绝；`/healthz` 仍返回 200，并用 `admin_auth` 标明 `configured` / `unconfigured`。
 
 | 方法 | 路径 | 作用 | 关键返回 |
 | --- | --- | --- | --- |
@@ -145,7 +145,7 @@ python scripts/evidence_run.py --out docs/evidence
   仓库内是 `LocalCrmGateway`（SQLite 落库）；生产替换为 HTTP/消息网关实现即可，接口不变。
 - **S2-IMP**：任务状态查询走 `JobStatusSource` 协议（`src/memberspace/integrations/s2_imp.py`），
   仓库内是 `LocalJobStatusSource` 直接读任务表；生产替换为 S2-IMP 的查询接口后，轮询契约与错误语义不变。
-- **鉴权与多租户**：所有写操作带 `X-Admin-Token`；每张业务表都有 `org_id` / `site_id`，
+- **鉴权与多租户**：所有写操作带 `X-Admin-Token`，未配置令牌时 fail-closed（`/admin/import/*` 全部 503，不解析请求体）；每张业务表都有 `org_id` / `site_id`，
   以及 `created_at` / `created_by` / `updated_at` / `deleted_at`（软删除）审计列。
 - **存储**：上传文件落在 `IMPORT_STORAGE_DIR/uploads/{upload_id}.xlsx`，库里只存路径与 SHA-256。
 - **配置**：全部通过环境变量注入（`src/memberspace/config.py`），仓库不含任何密钥。
@@ -164,6 +164,7 @@ python -m pytest -q
 | `tests/test_e2e_import.py` | 上传→预览→建任务→轮询→报告全链路：92/8/6 断言、错误行号与原因、CSV/JSON 报告、未完成 409、鉴权 401、404、10 家抽样逐字段比对、独立脚本差为 0 |
 | `tests/test_completeness_parity.py` | 独立脚本不 import 被测包、计数与错误行一致、比率 6 位小数、负向对照（改一行即报差异）、CLI 退出码 |
 | `tests/test_slow_job_timeout.py` | 默认 60×2s、终态即返回、恰好 60 次后超时、最后不 sleep、真实慢任务超时后仍能成功、卡死状态源被明确报错 |
+| `tests/test_auth.py` | 未配置令牌时所有 admin 路由 503（坏 JSON 也不会被解析）、`/healthz` 标 unconfigured；配置令牌后 401/404 行为不变 |
 | `tests/test_migrations.py` | 迁移建表与模型一致、可回滚 |
 
 ## 证据
