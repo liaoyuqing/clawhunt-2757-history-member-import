@@ -14,19 +14,19 @@
 project/
 ├── src/memberspace/            # 被测服务
 │   ├── api/admin_import.py     # 五个 HTTP 端点：上传 / 预览 / 建任务 / 查状态 / 下载报告
-│   ├── services/               # excel_io / mapping / planning / importer / completeness / reports
+│   ├── services/               # excel_io / layout / mapping / planning / importer / completeness / reports
 │   ├── integrations/           # S2-CRM、S2-IMP 接口桩（生产替换点）
 │   ├── models.py               # 五张表：上传、任务、企业、联系人、任务错误明细
 │   ├── polling.py              # 轮询契约（60 × 2s，超时即失败）
 │   ├── client.py               # E2E 客户端（复用同一份轮询契约）
 │   └── main.py                 # create_app() 应用工厂
 ├── scripts/
-│   ├── build_fixture.py        # 数据工厂：生成 100 企业 / 260 联系人的 Excel + 期望清单
+│   ├── build_fixture.py        # 数据工厂：两表模板 + 单表扁平变体 + 期望清单
 │   ├── completeness_check.py   # 独立完整度计算脚本（不 import 被测包）
 │   └── evidence_run.py         # 一键重建 docs/evidence 下全部证据
 ├── migrations/                 # Alembic 初始迁移（生产 PG16 用）
-├── tests/                      # pytest：工厂、映射、E2E、完整度对账、轮询超时、鉴权、上传上限、迁移
-├── samples/                    # 已生成的 Excel 样例 + manifest.json
+├── tests/                      # pytest：工厂、映射、布局、E2E、完整度、轮询、鉴权、上传上限/隔离、迁移
+├── samples/                    # 两表 + 单表样例、manifest.json（缺失时 pytest 自动重建）
 └── docs/evidence/              # pytest 输出、报告样例、独立核算输出、抽样比对、慢任务日志
 ```
 
@@ -50,7 +50,7 @@ python scripts/build_fixture.py --out-dir samples
 export IMPORT_ADMIN_TOKEN="<本地自定值>"
 uvicorn --factory memberspace.main:create_app --app-dir src
 
-# 3) 跑全量测试
+# 3) 跑全量测试（clone 后可直接跑；samples/ 缺失会自动重建，不需要先执行第 1 步）
 python -m pytest -q
 
 # 4) 一键重建全部证据（含跑测试）
@@ -69,8 +69,8 @@ python scripts/evidence_run.py --out docs/evidence
 
 | 方法 | 路径 | 作用 | 关键返回 |
 | --- | --- | --- | --- |
-| POST | `/admin/import/uploads` | 上传 Excel（服务端强制 5 MB 上限，超限 413，且不回显落盘路径），解析工作表与表头 | `upload_id`、`sha256`、`sheets[]`、`suggested_mapping` |
-| POST | `/admin/import/previews` | 字段映射预览（干跑，不落库） | `issues[]`、`blocking_issue_count`、`preview`（预测行数）、`sample_rows` |
+| POST | `/admin/import/uploads` | 上传 Excel（服务端强制 5 MB 上限，超限 413，且不回显落盘路径），识别布局并解析表头 | `upload_id`、`layout`、`source_sheets[]`、`sha256`、`sheets[]`、`suggested_mapping` |
+| POST | `/admin/import/previews` | 字段映射预览（干跑，不落库） | `layout`、`issues[]`、`blocking_issue_count`、`preview`（预测行数）、`sample_rows` |
 | POST | `/admin/import/jobs` | 创建导入任务（阻塞项存在时 422） | `job_id`、`status`、`poll.max_attempts`、`poll.interval_seconds` |
 | GET | `/admin/import/jobs/{id}` | 轮询任务状态与计数 | `status`、`progress`、`counts`、`failure_reason` |
 | GET | `/admin/import/jobs/{id}/report` | 下载核对报告（`?format=json\|csv`） | 报告对象或 CSV 文本；任务未成功时 409 |
@@ -103,6 +103,16 @@ python scripts/evidence_run.py --out docs/evidence
 
 同一份种子多次生成的内容摘要（`fixture_digest`，对全部单元格值做规范化 JSON 的 SHA-256）恒定，
 `tests/test_fixture_factory.py` 用两次生成对比来证明可复现性；不同种子会得到不同摘要。
+
+**布局兼容**：默认模板是两表（`企业档案` + `联系人`），同一个工厂还会输出单表扁平变体
+`samples/history_members_flat.xlsx`——企业行在前，联系人行在后并重复企业列。服务端在上传时自动识别
+布局（响应里的 `layout: two_sheet | flat`），单表会先按信用代码折叠成逻辑上的企业/联系人两集合，再交给
+同一个 `build_plan`（`src/memberspace/services/layout.py`）。两种布局的 92/8/6、8 行错误行号与原因、
+0.993243 总体完整度完全一致，由 `tests/test_flat_layout.py` 钉住。
+
+**上传落盘隔离**：文件以服务端 `uuid` 命名（`uploads/{upload_id}.xlsx`），客户端文件名只用 `basename`，
+去掉控制字符并截到 120 字符后才入库与回显；写入先落 `*.part` 再 `os.replace` 原子替换，解析失败时
+目标文件与临时文件一并清理（`src/memberspace/api/admin_import.py`、`tests/test_upload_security.py`）。
 
 ## 完整度口径
 
@@ -147,7 +157,7 @@ python scripts/evidence_run.py --out docs/evidence
   仓库内是 `LocalJobStatusSource` 直接读任务表；生产替换为 S2-IMP 的查询接口后，轮询契约与错误语义不变。
 - **鉴权与多租户**：所有写操作带 `X-Admin-Token`，未配置令牌时 fail-closed（`/admin/import/*` 全部 503，不解析请求体）；每张业务表都有 `org_id` / `site_id`，
   以及 `created_at` / `created_by` / `updated_at` / `deleted_at`（软删除）审计列。
-- **存储**：上传文件落在 `IMPORT_STORAGE_DIR/uploads/{upload_id}.xlsx`，库里只存路径与 SHA-256。
+- **存储**：上传文件落在 `IMPORT_STORAGE_DIR/uploads/{upload_id}.xlsx`（uuid 命名，客户端文件名只做展示），库里只存路径与 SHA-256；写入用 `.part` + `os.replace` 原子替换，解析失败不留残片。
 - **配置**：全部通过环境变量注入（`src/memberspace/config.py`），仓库不含任何密钥。
 
 ## 测试
@@ -158,7 +168,7 @@ python -m pytest -q
 
 | 文件 | 覆盖点 |
 | --- | --- |
-| `tests/test_fixture_factory.py` | 100/260 规模、5 种信用代码缺陷、3 行重复、6 人缺手机号、同种子同摘要、表头与单元格值、Excel 行号口径 |
+| `tests/test_fixture_factory.py` | 100/260 规模、5 种信用代码缺陷、3 行重复、6 人缺手机号、同种子同摘要、表头与单元格值、Excel 行号口径、样例缺失时自动重建且存在时不重写 |
 | `tests/test_validators.py` | GB 32100 校验位、长度/非法字符告警、手机号归一化与非法值、日期多格式、布尔与文本归一化 |
 | `tests/test_mapping_preview.py` | 默认映射零阻塞、必填缺失 422、未知字段警告、列缺失阻塞、样本行上限、空文件/坏文件/超限上传 |
 | `tests/test_e2e_import.py` | 上传→预览→建任务→轮询→报告全链路：92/8/6 断言、错误行号与原因、CSV/JSON 报告、未完成 409、鉴权 401、404、10 家抽样逐字段比对、独立脚本差为 0 |
@@ -166,6 +176,8 @@ python -m pytest -q
 | `tests/test_slow_job_timeout.py` | 默认 60×2s、终态即返回、恰好 60 次后超时、最后不 sleep、真实慢任务超时后仍能成功、卡死状态源被明确报错 |
 | `tests/test_auth.py` | 未配置令牌时所有 admin 路由 503（坏 JSON 也不会被解析）、`/healthz` 标 unconfigured；配置令牌后 401/404 行为不变 |
 | `tests/test_upload_limits.py` | 5MB+4 字节 → 413 且响应不含服务端路径；恰好 5MB 不被 413 拦截（内容解析失败 400） |
+| `tests/test_flat_layout.py` | 单表扁平变体全链路：layout=flat、92/8/6、8 行错误行号与原因、0.993243 与两表完全一致 |
+| `tests/test_upload_security.py` | `../../evil.xlsx` 落盘仍在 uploads 下且以 uuid 命名、响应文件名无 `..`；解析失败 `*.part` 与目标均不残留；控制字符与超长名清洗 |
 | `tests/test_migrations.py` | 迁移建表与模型一致、可回滚 |
 
 ## 证据
@@ -175,12 +187,13 @@ python -m pytest -q
 | 文件 | 内容 |
 | --- | --- |
 | `pytest.txt` | 全量 pytest 原始输出 |
-| `fixture/history_members.xlsx` | 本次证据使用的 Excel 样例 |
+| `fixture/history_members.xlsx` / `history_members_flat.xlsx` | 本次证据使用的两表样例与单表扁平样例 |
 | `fixture/history_members.manifest.json` | 期望清单（每行应导入/拒绝 + 原因码） |
 | `import-report.json` / `import-report.csv` | 系统核对报告样例 |
 | `job-status.json` | 上传、预览、任务终态的完整快照 |
 | `completeness-check.json` / `.txt` | 独立脚本重算结果与逐项比对 |
 | `sample-compare.json` | 10 家抽样企业与源文件逐字段比对 |
+| `flat-report.json` | 单表布局的导入结果（与两表一致） |
 | `slow-job.txt` | 60 次轮询后超时的真实报文 |
 
 ## 已知边界

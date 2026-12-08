@@ -1,0 +1,43 @@
+{
+  "layout": "flat",
+  "source_sheets": [
+    "历史会员"
+  ],
+  "status": "succeeded",
+  "counts": {
+    "company_rows": 100,
+    "contact_rows": 260,
+    "companies_imported": 92,
+    "companies_in_db": 92,
+    "companies_rejected": 8,
+    "error_rows": 8,
+    "contacts_imported": 260,
+    "contacts_missing_phone": 6,
+    "contacts_skipped": 0
+  },
+  "error_rows": [
+    11,
+    15,
+    37,
+    44,
+    71,
+    74,
+    86,
+    94
+  ],
+  "error_codes": [
+    "CREDIT_CODE_INVALID",
+    "CREDIT_CODE_INVALID",
+    "CREDIT_CODE_INVALID",
+    "CREDIT_CODE_INVALID",
+    "COMPANY_DUPLICATE",
+    "CREDIT_CODE_INVALID",
+    "COMPANY_DUPLICATE",
+    "COMPANY_DUPLICATE"
+  ],
+  "completeness_overall": {
+    "non_empty": 882,
+    "total": 888,
+    "ratio": "0.993243"
+  }
+}

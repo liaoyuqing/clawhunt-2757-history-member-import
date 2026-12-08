@@ -44,6 +44,7 @@ class ImportUpload(Base):
     sha256: Mapped[str] = mapped_column(String(64), nullable=False)
     size_bytes: Mapped[int] = mapped_column(Integer, nullable=False)
     storage_path: Mapped[str] = mapped_column(String(512), nullable=False)
+    layout: Mapped[str] = mapped_column(String(16), default="two_sheet", nullable=False)
     sheets_json: Mapped[str] = mapped_column(Text, nullable=False, default="{}")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
     created_by: Mapped[str] = mapped_column(String(64), default="system", nullable=False)

@@ -21,6 +21,7 @@ def upgrade() -> None:
         sa.Column("sha256", sa.String(length=64), nullable=False),
         sa.Column("size_bytes", sa.Integer(), nullable=False),
         sa.Column("storage_path", sa.String(length=512), nullable=False),
+        sa.Column("layout", sa.String(length=16), nullable=False),
         sa.Column("sheets_json", sa.Text(), nullable=False),
         sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
         sa.Column("created_by", sa.String(length=64), nullable=False),

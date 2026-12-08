@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 from datetime import date, datetime
 from pathlib import Path
 
@@ -12,7 +13,8 @@ from sqlalchemy.orm import Session
 from ..config import Settings
 from ..models import ImportJob, ImportUpload, new_uuid
 from ..schemas import JobCreateRequest, PreviewRequest
-from ..services.excel_io import ExcelReadError, SheetData, read_workbook
+from ..services.excel_io import ExcelReadError, SheetData
+from ..services.layout import read_import_workbook
 from ..services.mapping import (
     COMPANY_SHEET,
     CONTACT_SHEET,
@@ -29,6 +31,16 @@ from .deps import get_session, require_admin
 
 router = APIRouter(prefix="/admin/import", tags=["admin-import"], dependencies=[Depends(require_admin)])
 
+MAX_FILENAME_LENGTH = 120
+
+
+def sanitize_filename(raw: str | None) -> str:
+    """Keep only a plain basename: no directories, control characters or padding."""
+    base = str(raw or "").replace("\\", "/").rsplit("/", 1)[-1]
+    cleaned = "".join(ch for ch in base if ch.isprintable() and ch not in '<>:"|?*').strip(" .")
+    cleaned = cleaned[:MAX_FILENAME_LENGTH]
+    return cleaned or "upload.xlsx"
+
 
 def _cell_text(value: object) -> str | None:
     if value is None:
@@ -39,12 +51,12 @@ def _cell_text(value: object) -> str | None:
     return text or None
 
 
-def _load_sheets(upload: ImportUpload) -> dict[str, SheetData]:
+def _load_sheets(upload: ImportUpload) -> tuple[dict[str, SheetData], str, list[str]]:
     path = Path(upload.storage_path)
     if not path.exists():
         raise HTTPException(status_code=410, detail="上传文件已不在存储中，请重新上传")
     try:
-        return read_workbook(path)
+        return read_import_workbook(path)
     except ExcelReadError as exc:
         raise HTTPException(status_code=400, detail=f"无法解析 Excel 文件：{exc}") from exc
 
@@ -137,25 +149,41 @@ async def upload_workbook(
             detail=f"文件超出上限（{len(payload)} 字节 > {settings.max_upload_bytes} 字节）",
         )
 
+    display_name = sanitize_filename(file.filename)
     upload_id = new_uuid()
     target = settings.storage_dir / "uploads" / f"{upload_id}.xlsx"
-    target.write_bytes(payload)
+    part = target.with_name(target.name + ".part")
     try:
-        sheets = read_workbook(target)
+        part.write_bytes(payload)
+        os.replace(part, target)
+    except OSError:
+        part.unlink(missing_ok=True)
+        raise
+    try:
+        sheets, layout, source_sheets = read_import_workbook(target)
     except ExcelReadError as exc:
         target.unlink(missing_ok=True)
+        part.unlink(missing_ok=True)
         raise HTTPException(status_code=400, detail=f"无法解析 Excel 文件：{exc}") from exc
 
     upload = ImportUpload(
         id=upload_id,
         org_id=settings.org_id,
         site_id=settings.site_id,
-        filename=file.filename or "upload.xlsx",
+        filename=display_name,
         sha256=hashlib.sha256(payload).hexdigest(),
         size_bytes=len(payload),
         storage_path=str(target),
+        layout=layout,
         sheets_json=json.dumps(
-            {name: {"columns": list(sheet.headers), "row_count": len(sheet.rows)} for name, sheet in sheets.items()},
+            {
+                "layout": layout,
+                "source_sheets": source_sheets,
+                "sheets": {
+                    name: {"columns": list(sheet.headers), "row_count": len(sheet.rows)}
+                    for name, sheet in sheets.items()
+                },
+            },
             ensure_ascii=False,
         ),
         created_by="admin",
@@ -166,6 +194,8 @@ async def upload_workbook(
     return {
         "upload_id": upload.id,
         "filename": upload.filename,
+        "layout": layout,
+        "source_sheets": source_sheets,
         "sha256": upload.sha256,
         "size_bytes": upload.size_bytes,
         "sheets": _sheet_summaries(sheets, {}),
@@ -180,7 +210,7 @@ def preview_mapping(
     session: Session = Depends(get_session),
 ) -> dict:
     upload = _require_upload(session, payload.upload_id)
-    sheets = _load_sheets(upload)
+    sheets, layout, source_sheets = _load_sheets(upload)
     mapping = _resolve_mapping(payload, sheets)
     issues = mapping_issues(mapping, sheets)
     blocking = blocking_issues(issues)
@@ -206,6 +236,8 @@ def preview_mapping(
 
     return {
         "upload_id": upload.id,
+        "layout": layout,
+        "source_sheets": source_sheets,
         "mapping": {"sheets": mapping},
         "sheets": _sheet_summaries(sheets, mapping),
         "coverage": _coverage(mapping),
@@ -224,7 +256,7 @@ def create_job(
 ) -> dict:
     settings: Settings = request.app.state.settings
     upload = _require_upload(session, payload.upload_id)
-    sheets = _load_sheets(upload)
+    sheets, _layout, _source_sheets = _load_sheets(upload)
     mapping = _resolve_mapping(payload, sheets)
     blocking = blocking_issues(mapping_issues(mapping, sheets))
     if blocking:

@@ -48,6 +48,7 @@ def build_report(session: Session, job: ImportJob) -> dict:
         "org_id": job.org_id,
         "site_id": job.site_id,
         "source_filename": upload.filename if upload else None,
+        "layout": upload.layout if upload else None,
         "source_sha256": upload.sha256 if upload else None,
         "status": job.status,
         "started_at": _iso(job.started_at),

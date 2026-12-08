@@ -17,6 +17,14 @@ from memberspace.polling import poll_import_job
 ADMIN_TOKEN = "test-admin-token"
 
 
+@pytest.fixture(scope="session", autouse=True)
+def ensure_sample_workbook() -> None:
+    """A fresh clone must be able to run pytest before building samples."""
+    from scripts.build_fixture import ensure_samples
+
+    ensure_samples()
+
+
 @pytest.fixture(scope="session")
 def fixture_dir(tmp_path_factory: pytest.TempPathFactory) -> Path:
     """Generate the 100-company / 260-contact workbook once per session."""

@@ -71,6 +71,7 @@ def step_fixture(out_dir: Path) -> dict:
     build_main(["--out-dir", str(fixture_dir)])
     return {
         "workbook": fixture_dir / "history_members.xlsx",
+        "flat_workbook": fixture_dir / "history_members_flat.xlsx",
         "manifest": json.loads(
             (fixture_dir / "history_members.manifest.json").read_text(encoding="utf-8")
         ),
@@ -120,6 +121,41 @@ def step_import(workbook_path: Path, out_dir: Path, work: Path) -> dict:
         "report": report,
         "session_factory": session_factory,
     }
+
+
+
+
+def step_flat_import(workbook_path: Path, out_dir: Path, work: Path) -> dict:
+    """Same 100/260 data as one flat sheet: the outcome must not change."""
+    settings = _settings(work, poll_interval_seconds=0.05)
+    app = create_app(settings)
+    with TestClient(app) as client:
+        api = AdminImportClient(http=client, token=TOKEN)
+        upload = api.upload(workbook_path, filename="history_members_flat.xlsx")
+        preview = api.preview(upload["upload_id"], sample_rows=1)
+        job = api.start_job(upload["upload_id"])
+        final = poll_import_job(
+            api.job_status,
+            job["job_id"],
+            max_attempts=settings.poll_max_attempts,
+            interval_seconds=settings.poll_interval_seconds,
+            sleep=time.sleep,
+        )
+        report = api.report(job["job_id"])
+
+    payload = {
+        "layout": upload.get("layout"),
+        "source_sheets": upload.get("source_sheets"),
+        "status": final["status"],
+        "counts": report["counts"],
+        "error_rows": [error["row"] for error in report["errors"]],
+        "error_codes": [error["reason_code"] for error in report["errors"]],
+        "completeness_overall": report["completeness"]["overall"],
+    }
+    (out_dir / "flat-report.json").write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    return payload
 
 
 def step_completeness(workbook_path: Path, report_path: Path, out_dir: Path) -> dict:
@@ -306,6 +342,7 @@ def main(argv: list[str] | None = None) -> int:
 
     fixture = step_fixture(out_dir)
     imported = step_import(fixture["workbook"], out_dir, work)
+    flat = step_flat_import(fixture["flat_workbook"], out_dir, work)
     check = step_completeness(fixture["workbook"], out_dir / "import-report.json", out_dir)
     sample = step_sample(fixture["workbook"], imported["job_id"], imported["session_factory"], out_dir)
     slow = step_slow_job(fixture["workbook"], out_dir, work)
@@ -318,6 +355,8 @@ def main(argv: list[str] | None = None) -> int:
         "counts": imported["report"]["counts"],
         "completeness_overall": imported["report"]["completeness"]["overall"],
         "independent_check_ok": check["ok"],
+        "flat_counts": flat["counts"],
+        "flat_error_rows": flat["error_rows"],
         "independent_diffs": len(check["diffs"]),
         "sample_ok": sample["ok"],
         "slow_job_attempts": slow["attempts"],
@@ -325,7 +364,7 @@ def main(argv: list[str] | None = None) -> int:
         "evidence_dir": str(out_dir).replace("\\", "/"),
     }
     print(json.dumps(summary, ensure_ascii=False, indent=2))
-    if not check["ok"] or not sample["ok"] or exit_code != 0:
+    if not check["ok"] or not sample["ok"] or flat["counts"]["companies_imported"] != 92 or exit_code != 0:
         return 1
     return 0
 

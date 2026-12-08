@@ -125,3 +125,15 @@ def test_manifest_has_no_real_personal_data() -> None:
     assert all(email.endswith("@example.com") for email in emails)
     assert all(record["name"].endswith("有限公司") for record in records)
     assert all("@" not in json.dumps(manifest["company_expectations"], ensure_ascii=False) for _ in (0,))
+
+def test_sample_workbook_bootstraps_only_when_missing(tmp_path) -> None:
+    from scripts.build_fixture import ensure_samples
+
+    assert ensure_samples(tmp_path) is True
+    assert (tmp_path / "history_members.xlsx").exists()
+    assert (tmp_path / "history_members_flat.xlsx").exists()
+    assert (tmp_path / "history_members.manifest.json").exists()
+
+    stamp = (tmp_path / "history_members.xlsx").stat().st_mtime_ns
+    assert ensure_samples(tmp_path) is False
+    assert (tmp_path / "history_members.xlsx").stat().st_mtime_ns == stamp

@@ -40,6 +40,9 @@ COMPANY_SHEET = "企业档案"
 CONTACT_SHEET = "联系人"
 COMPANY_HEADERS = ("企业名称", "统一社会信用代码", "产业方向", "会籍档位", "所在城市", "会员起始日期")
 CONTACT_HEADERS = ("企业名称", "统一社会信用代码", "联系人姓名", "联系人手机号", "联系人邮箱", "是否主联系人")
+FLAT_SHEET = "历史会员"
+FLAT_HEADERS = COMPANY_HEADERS + ("联系人姓名", "联系人手机号", "联系人邮箱", "是否主联系人")
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 ALPHABET = "0123456789ABCDEFGHJKLMNPQRTUWXY"
 WEIGHTS = (1, 3, 9, 27, 19, 26, 16, 17, 20, 29, 25, 13, 8, 24, 10, 30, 28)
@@ -321,6 +324,26 @@ def build_manifest(seed: int = SEED) -> tuple[dict, list[dict], list[dict]]:
     return manifest, records, contacts
 
 
+def _style_workbook(workbook: Workbook) -> None:
+    header_fill = PatternFill("solid", fgColor="1F3864")
+    header_font = Font(bold=True, color="FFFFFF")
+    for sheet in workbook.worksheets:
+        sheet.freeze_panes = "A2"
+        for cell in sheet[1]:
+            cell.fill = header_fill
+            cell.font = header_font
+            cell.alignment = Alignment(horizontal="center", vertical="center")
+        for column_index, header in enumerate(sheet[1], start=1):
+            width = max(12, min(28, len(str(header)) * 2 + 6))
+            sheet.column_dimensions[get_column_letter(column_index)].width = width
+        sheet.auto_filter.ref = sheet.dimensions
+
+    workbook.properties.creator = "member-space fixture factory"
+    workbook.properties.lastModifiedBy = "member-space fixture factory"
+    workbook.properties.created = datetime(2026, 1, 1, 0, 0, 0)
+    workbook.properties.modified = datetime(2026, 1, 1, 0, 0, 0)
+
+
 def write_workbook(path: Path, records: list[dict], contacts: list[dict]) -> None:
     workbook = Workbook()
     company_sheet = workbook.active
@@ -352,24 +375,73 @@ def write_workbook(path: Path, records: list[dict], contacts: list[dict]) -> Non
             ]
         )
 
-    header_fill = PatternFill("solid", fgColor="1F3864")
-    header_font = Font(bold=True, color="FFFFFF")
-    for sheet in (company_sheet, contact_sheet):
-        sheet.freeze_panes = "A2"
-        for cell in sheet[1]:
-            cell.fill = header_fill
-            cell.font = header_font
-            cell.alignment = Alignment(horizontal="center", vertical="center")
-        for column_index, header in enumerate(sheet[1], start=1):
-            width = max(12, min(28, len(str(header)) * 2 + 6))
-            sheet.column_dimensions[get_column_letter(column_index)].width = width
-        sheet.auto_filter.ref = sheet.dimensions
-
-    workbook.properties.creator = "member-space fixture factory"
-    workbook.properties.lastModifiedBy = "member-space fixture factory"
-    workbook.properties.created = datetime(2026, 1, 1, 0, 0, 0)
-    workbook.properties.modified = datetime(2026, 1, 1, 0, 0, 0)
+    _style_workbook(workbook)
     workbook.save(path)
+
+
+def write_flat_workbook(path: Path, records: list[dict], contacts: list[dict]) -> None:
+    """Write the same 100/260 data as one flat sheet (company columns repeated)."""
+    workbook = Workbook()
+    sheet = workbook.active
+    sheet.title = FLAT_SHEET
+    sheet.append(list(FLAT_HEADERS))
+    by_code: dict[str, dict] = {}
+    for record in records:
+        by_code.setdefault(record["credit_code"], record)
+
+    for record in records:
+        sheet.append(
+            [
+                record["name"],
+                record["credit_code"],
+                record["industry"],
+                record["tier"],
+                record["city"],
+                record["member_since"],
+                None,
+                None,
+                None,
+                None,
+            ]
+        )
+
+    for row in contacts:
+        record = by_code[row["credit_code"]]
+        sheet.append(
+            [
+                record["name"],
+                record["credit_code"],
+                record["industry"],
+                record["tier"],
+                record["city"],
+                record["member_since"],
+                row["name"],
+                row["phone"],
+                row["email"],
+                "是" if row["is_primary"] else "否",
+            ]
+        )
+
+    _style_workbook(workbook)
+    workbook.save(path)
+
+
+def write_manifest(path: Path, manifest: dict) -> None:
+    path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def ensure_samples(directory: Path | None = None) -> bool:
+    """Create samples only when missing; return True when files were written."""
+    out_dir = Path(directory) if directory else PROJECT_ROOT / "samples"
+    workbook_path = out_dir / "history_members.xlsx"
+    if workbook_path.exists():
+        return False
+    out_dir.mkdir(parents=True, exist_ok=True)
+    manifest, records, contacts = build_manifest()
+    write_workbook(workbook_path, records, contacts)
+    write_flat_workbook(out_dir / "history_members_flat.xlsx", records, contacts)
+    write_manifest(out_dir / "history_members.manifest.json", manifest)
+    return True
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -384,11 +456,14 @@ def main(argv: list[str] | None = None) -> int:
     manifest, records, contacts = build_manifest(args.seed)
     workbook_path = out_dir / args.workbook_name
     write_workbook(workbook_path, records, contacts)
+    flat_path = out_dir / (Path(args.workbook_name).stem + "_flat.xlsx")
+    write_flat_workbook(flat_path, records, contacts)
     manifest_path = out_dir / (Path(args.workbook_name).stem + ".manifest.json")
-    manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    write_manifest(manifest_path, manifest)
 
     summary = {
         "workbook": str(workbook_path).replace("\\", "/"),
+        "flat_workbook": str(flat_path).replace("\\", "/"),
         "manifest": str(manifest_path).replace("\\", "/"),
         "counts": manifest["counts"],
         "fixture_digest": manifest["fixture_digest"],

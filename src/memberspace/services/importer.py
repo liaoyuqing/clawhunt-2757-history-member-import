@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from ..config import Settings
 from ..integrations.s2_crm import LocalCrmGateway
 from ..models import Company, Contact, ImportJob, ImportJobError, ImportUpload, utcnow
-from .excel_io import read_workbook
+from .layout import read_import_workbook
 from .planning import ImportPlan, build_plan
 
 
@@ -53,7 +53,7 @@ def run_import(
             raise RuntimeError(f"上传记录 {job.upload_id} 不存在")
         mapping = json.loads(job.mapping_json or "{}")
 
-        sheets = read_workbook(Path(upload.storage_path))
+        sheets, _layout, _source_sheets = read_import_workbook(Path(upload.storage_path))
         plan = build_plan(sheets, mapping)
         job.company_rows = plan.company_rows
         job.contact_rows = plan.contact_rows
