@@ -23,14 +23,22 @@ def _reset_job_rows(session: Session, job_id: str) -> None:
     session.commit()
 
 
-def _pause(batch_size: int, options: dict) -> None:
-    """Optional test hook that simulates a slow upstream cleansing service."""
-    slowdown_ms = int(options.get("slowdown_ms_per_row", 0) or 0)
-    if slowdown_ms > 0:
-        time.sleep(batch_size * slowdown_ms / 1000.0)
+def _pause(batch_size: int, per_row_delay_seconds: float) -> None:
+    """Simulate upstream cleansing latency.
+
+    The delay is injected from Python when the app is built for a test; no HTTP
+    request can influence it, so a client can never stretch a server-side job.
+    """
+    if per_row_delay_seconds > 0:
+        time.sleep(batch_size * per_row_delay_seconds)
 
 
-def run_import(session_factory: sessionmaker[Session], job_id: str, settings: Settings) -> None:
+def run_import(
+    session_factory: sessionmaker[Session],
+    job_id: str,
+    settings: Settings,
+    per_row_delay_seconds: float = 0.0,
+) -> None:
     session = session_factory()
     try:
         job = session.get(ImportJob, job_id)
@@ -44,7 +52,6 @@ def run_import(session_factory: sessionmaker[Session], job_id: str, settings: Se
         if upload is None:
             raise RuntimeError(f"上传记录 {job.upload_id} 不存在")
         mapping = json.loads(job.mapping_json or "{}")
-        options = json.loads(job.options_json or "{}")
 
         sheets = read_workbook(Path(upload.storage_path))
         plan = build_plan(sheets, mapping)
@@ -71,7 +78,7 @@ def run_import(session_factory: sessionmaker[Session], job_id: str, settings: Se
             job.processed_rows += len(batch)
             job.companies_imported += len(batch)
             session.commit()
-            _pause(len(batch), options)
+            _pause(len(batch), per_row_delay_seconds)
 
         company_ids = dict(
             session.execute(
@@ -86,7 +93,7 @@ def run_import(session_factory: sessionmaker[Session], job_id: str, settings: Se
             job.processed_rows += len(batch)
             job.contacts_imported += len(batch)
             session.commit()
-            _pause(len(batch), options)
+            _pause(len(batch), per_row_delay_seconds)
 
         _record_issues(session, job, plan)
         job.status = "succeeded"

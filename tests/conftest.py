@@ -47,7 +47,6 @@ def settings(tmp_path: Path) -> Settings:
         database_url="sqlite+pysqlite:///" + (tmp_path / "app.db").as_posix(),
         storage_dir=tmp_path / "storage",
         admin_token=ADMIN_TOKEN,
-        allow_test_hooks=True,
         poll_interval_seconds=0.005,
         import_batch_size=25,
     )
@@ -79,6 +78,25 @@ def admin_headers() -> dict[str, str]:
 
 
 @pytest.fixture()
+def slow_client(settings: Settings):
+    """App whose importer sleeps 3 ms per row, injected from Python only."""
+    application = create_app(
+        replace(settings, import_batch_size=40),
+        per_row_delay_seconds=0.003,
+    )
+    try:
+        with TestClient(application) as test_client:
+            yield test_client
+    finally:
+        application.state.job_runner.shutdown(wait=False)
+
+
+@pytest.fixture()
+def slow_api(slow_client: TestClient) -> AdminImportClient:
+    return AdminImportClient(http=slow_client, token=ADMIN_TOKEN)
+
+
+@pytest.fixture()
 def fast_settings(settings: Settings) -> Settings:
     """Settings for jobs that should finish well inside the polling budget."""
     return replace(settings, import_batch_size=200)
@@ -92,7 +110,6 @@ def import_run(tmp_path_factory: pytest.TempPathFactory, workbook_path: Path) ->
         database_url="sqlite+pysqlite:///" + (directory / "app.db").as_posix(),
         storage_dir=directory / "storage",
         admin_token=ADMIN_TOKEN,
-        allow_test_hooks=True,
         poll_interval_seconds=0.005,
         import_batch_size=25,
     )

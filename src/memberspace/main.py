@@ -18,14 +18,20 @@ from .models import Base
 from .services.job_runner import ImportJobRunner
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, *, per_row_delay_seconds: float = 0.0) -> FastAPI:
+    """Build the app.
+
+    ``per_row_delay_seconds`` is a test-only injection: it slows the background
+    importer so the polling budget can be exercised. It is a Python argument, not
+    an HTTP field, so no client can influence server-side job duration.
+    """
     settings = settings or Settings.from_env()
     settings.ensure_dirs()
 
     engine = build_engine(settings.database_url)
     Base.metadata.create_all(engine)
     session_factory = build_session_factory(engine)
-    runner = ImportJobRunner(session_factory, settings)
+    runner = ImportJobRunner(session_factory, settings, per_row_delay_seconds=per_row_delay_seconds)
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):

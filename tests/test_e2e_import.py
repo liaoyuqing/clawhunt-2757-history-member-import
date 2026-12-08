@@ -224,10 +224,10 @@ def test_csv_report_contains_summary_completeness_and_errors(import_run) -> None
     assert {row["reason_code"] for row in errors} == {"CREDIT_CODE_INVALID", "COMPANY_DUPLICATE"}
 
 
-def test_report_is_unavailable_until_the_job_succeeds(client, api, admin_headers, workbook_path) -> None:
-    upload = api.upload(workbook_path)
-    job = api.start_job(upload["upload_id"], options={"slowdown_ms_per_row": 5})
-    response = client.get(f"/admin/import/jobs/{job['job_id']}/report", headers=admin_headers)
+def test_report_is_unavailable_until_the_job_succeeds(slow_client, slow_api, admin_headers, workbook_path) -> None:
+    upload = slow_api.upload(workbook_path)
+    job = slow_api.start_job(upload["upload_id"])
+    response = slow_client.get(f"/admin/import/jobs/{job['job_id']}/report", headers=admin_headers)
     assert response.status_code == 409
     assert "尚未成功完成" in response.json()["detail"]
 

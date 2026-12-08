@@ -50,12 +50,10 @@ class AdminImportClient:
         response.raise_for_status()
         return response.json()
 
-    def start_job(self, upload_id: str, mapping: dict | None = None, options: dict | None = None) -> dict:
+    def start_job(self, upload_id: str, mapping: dict | None = None) -> dict:
         body: dict = {"upload_id": upload_id}
         if mapping is not None:
             body["mapping"] = mapping
-        if options is not None:
-            body["options"] = options
         response = self._http.post("/admin/import/jobs", json=body, headers=self._headers())
         response.raise_for_status()
         return response.json()

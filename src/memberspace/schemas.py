@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class PreviewRequest(BaseModel):
@@ -16,4 +16,8 @@ class PreviewRequest(BaseModel):
 
 
 class JobCreateRequest(PreviewRequest):
-    options: dict[str, Any] | None = Field(default=None, description="导入选项；slowdown_ms_per_row 仅在测试钩子开启时生效")
+    """Job creation. Deliberately has no timing options: the server never lets
+    a client stretch an import. Slow jobs exist only as a Python-level test
+    injection on the app factory: create_app(per_row_delay_seconds=...)."""
+
+    model_config = ConfigDict(extra="forbid")

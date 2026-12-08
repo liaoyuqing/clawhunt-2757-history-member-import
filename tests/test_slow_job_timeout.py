@@ -6,6 +6,7 @@ import time
 import pytest
 
 from memberspace.config import Settings
+from memberspace.schemas import JobCreateRequest
 from memberspace.polling import (
     DEFAULT_INTERVAL_SECONDS,
     DEFAULT_MAX_ATTEMPTS,
@@ -86,25 +87,25 @@ def test_poll_never_sleeps_after_the_last_attempt() -> None:
     assert sleeps == [0.01, 0.01]
 
 
-def test_slow_real_job_times_out_but_finishes_afterwards(settings, api, workbook_path) -> None:
-    upload = api.upload(workbook_path)
-    job = api.start_job(upload["upload_id"], options={"slowdown_ms_per_row": 3})
+def test_slow_real_job_times_out_but_finishes_afterwards(slow_api, workbook_path) -> None:
+    upload = slow_api.upload(workbook_path)
+    job = slow_api.start_job(upload["upload_id"])
     with pytest.raises(ImportTimeoutError) as excinfo:
         poll_import_job(
-            api.job_status,
+            slow_api.job_status,
             job["job_id"],
             max_attempts=60,
             interval_seconds=0.002,
             sleep=time.sleep,
         )
     assert "已轮询 60 次" in str(excinfo.value)
-    status = api.job_status(job["job_id"])
+    status = slow_api.job_status(job["job_id"])
     assert status["status"] in {"running", "succeeded"}
 
     deadline = time.time() + 60
     while status["status"] not in {"succeeded", "failed"} and time.time() < deadline:
         time.sleep(0.05)
-        status = api.job_status(job["job_id"])
+        status = slow_api.job_status(job["job_id"])
     assert status["status"] == "succeeded"
     assert status["progress"]["processed_rows"] == 360
 
@@ -129,6 +130,21 @@ def test_stuck_status_source_is_reported_not_hidden(settings, api, workbook_path
             sleep=time.sleep,
         )
     assert "最后状态=running" in str(excinfo.value)
+
+
+def test_job_endpoint_rejects_client_side_timing_options(client, api, admin_headers, workbook_path) -> None:
+    """The public API has no knob that can stretch a server-side import."""
+    upload = api.upload(workbook_path)
+    bodies = (
+        {"upload_id": upload["upload_id"], "options": {"slowdown_ms_per_row": 5}},
+        {"upload_id": upload["upload_id"], "slowdown_ms_per_row": 5},
+        {"upload_id": upload["upload_id"], "per_row_delay_seconds": 5},
+    )
+    for body in bodies:
+        response = client.post("/admin/import/jobs", json=body, headers=admin_headers)
+        assert response.status_code == 422
+    assert "options" not in JobCreateRequest.model_fields
+    assert "slowdown_ms_per_row" not in JobCreateRequest.model_fields
 
 
 def test_invalid_budget_is_rejected() -> None:

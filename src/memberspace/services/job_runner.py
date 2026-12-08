@@ -16,9 +16,16 @@ logger = logging.getLogger(__name__)
 class ImportJobRunner:
     """Runs jobs off the request thread and keeps ``status`` truthful."""
 
-    def __init__(self, session_factory: sessionmaker[Session], settings: Settings, max_workers: int = 2) -> None:
+    def __init__(
+        self,
+        session_factory: sessionmaker[Session],
+        settings: Settings,
+        max_workers: int = 2,
+        per_row_delay_seconds: float = 0.0,
+    ) -> None:
         self._session_factory = session_factory
         self._settings = settings
+        self._per_row_delay_seconds = per_row_delay_seconds
         self._executor = ThreadPoolExecutor(max_workers=max_workers, thread_name_prefix="import-job")
 
     def submit(self, job_id: str) -> None:
@@ -26,7 +33,12 @@ class ImportJobRunner:
 
     def _run(self, job_id: str) -> None:
         try:
-            run_import(self._session_factory, job_id, self._settings)
+            run_import(
+                self._session_factory,
+                job_id,
+                self._settings,
+                per_row_delay_seconds=self._per_row_delay_seconds,
+            )
         except Exception:  # pragma: no cover - run_import already marks the job
             logger.exception("import job %s crashed", job_id)
             self._mark_failed(job_id)

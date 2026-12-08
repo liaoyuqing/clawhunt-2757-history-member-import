@@ -18,23 +18,17 @@ DEFAULT_ORG_ID = "7f3a5c21-6c1e-4a3b-9d2f-1a2b3c4d5e60"
 DEFAULT_SITE_ID = "7f3a5c21-6c1e-4a3b-9d2f-1a2b3c4d5e61"
 
 
-def _env_flag(name: str) -> bool:
-    return os.environ.get(name, "").strip().lower() in {"1", "true", "yes", "on"}
-
-
 @dataclass(frozen=True)
 class Settings:
     database_url: str = "sqlite+pysqlite:///" + (PROJECT_ROOT / "var" / "app.db").as_posix()
     storage_dir: Path = PROJECT_ROOT / "var" / "storage"
     admin_token: str | None = None
-    allow_test_hooks: bool = False
     max_upload_bytes: int = 5 * 1024 * 1024
     org_id: str = DEFAULT_ORG_ID
     site_id: str = DEFAULT_SITE_ID
     poll_max_attempts: int = 60
     poll_interval_seconds: float = 2.0
     import_batch_size: int = 10
-    max_slowdown_ms_per_row: int = 500
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -45,7 +39,6 @@ class Settings:
             database_url=os.environ.get("DATABASE_URL", base.database_url),
             storage_dir=Path(os.environ.get("IMPORT_STORAGE_DIR", str(base.storage_dir))),
             admin_token=token,
-            allow_test_hooks=_env_flag("IMPORT_ALLOW_TEST_HOOKS"),
             max_upload_bytes=int(os.environ.get("IMPORT_MAX_UPLOAD_BYTES", base.max_upload_bytes)),
             org_id=os.environ.get("IMPORT_ORG_ID", base.org_id),
             site_id=os.environ.get("IMPORT_SITE_ID", base.site_id),

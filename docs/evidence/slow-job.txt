@@ -1,4 +1,4 @@
-提交慢任务 job_id=fb5105e6-cd1d-488c-90fe-876cd63f49d3（slowdown_ms_per_row=3，批大小 40）
-轮询 60 次后抛出 ImportTimeoutError：导入任务轮询超时：已轮询 60 次，间隔 0.005s，任务 fb5105e6-cd1d-488c-90fe-876cd63f49d3 最后状态=running（进度 180/360 行）。请检查 S2-IMP 导入服务或调大 IMPORT_POLL_MAX_ATTEMPTS。
+提交慢任务 job_id=77ec6c4c-6d0e-49e7-99f1-004111d36f0a（延迟由 create_app(per_row_delay_seconds=0.003) 注入，HTTP 无耗时参数，批大小 40）
+轮询 60 次后抛出 ImportTimeoutError：导入任务轮询超时：已轮询 60 次，间隔 0.005s，任务 77ec6c4c-6d0e-49e7-99f1-004111d36f0a 最后状态=running（进度 180/360 行）。请检查 S2-IMP 导入服务或调大 IMPORT_POLL_MAX_ATTEMPTS。
 超时瞬间任务状态=running，进度 180/360
 慢任务最终状态=succeeded，进度 360/360，失败原因=None

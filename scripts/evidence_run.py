@@ -58,7 +58,6 @@ def _settings(work: Path, **overrides) -> Settings:
         database_url="sqlite+pysqlite:///" + (work / "app.db").as_posix(),
         storage_dir=work / "storage",
         admin_token=TOKEN,
-        allow_test_hooks=True,
         import_batch_size=200,
     )
     return replace(base, **overrides) if overrides else base
@@ -233,23 +232,26 @@ def step_sample(workbook_path: Path, job_id: str, session_factory, out_dir: Path
 
 
 def step_slow_job(workbook_path: Path, out_dir: Path, work: Path) -> dict:
-    # A genuinely slow job: 360 rows x 3 ms of simulated cleansing per row is
-    # roughly one second, while the 60-poll budget below is 300 ms.
+    # A genuinely slow job: the per-row delay is injected when the app is built
+    # (test-only Python argument; the HTTP API has no timing knob), and 360 rows
+    # x 3 ms is roughly one second while the 60-poll budget below is 300 ms.
     settings = _settings(
         work,
         import_batch_size=40,
         poll_interval_seconds=0.005,
         poll_max_attempts=60,
     )
-    app = create_app(settings)
+    app = create_app(settings, per_row_delay_seconds=0.003)
     lines: list[str] = []
     attempts = 0
     with TestClient(app) as client:
         api = AdminImportClient(http=client, token=TOKEN)
         upload = api.upload(workbook_path, filename="history_members.xlsx")
-        job = api.start_job(upload["upload_id"], options={"slowdown_ms_per_row": 3})
+        job = api.start_job(upload["upload_id"])
         job_id = job["job_id"]
-        lines.append(f"提交慢任务 job_id={job_id}（slowdown_ms_per_row=3，批大小 {settings.import_batch_size}）")
+        lines.append(
+            f"提交慢任务 job_id={job_id}（延迟由 create_app(per_row_delay_seconds=0.003) 注入，HTTP 无耗时参数，批大小 {settings.import_batch_size}）"
+        )
         try:
             poll_import_job(
                 api.job_status,

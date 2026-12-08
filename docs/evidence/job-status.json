@@ -1,9 +1,9 @@
 {
   "upload": {
-    "upload_id": "7da7835a-7861-4f19-ab1a-f8dac7dc7a72",
+    "upload_id": "9afbd855-556a-4e4d-ae4d-5d982c48ac1e",
     "filename": "history_members.xlsx",
-    "sha256": "badf11a512a876c47204ef381d7de1b61de7f3aff5243c3e2e9cbbdf4a8cf982",
-    "size_bytes": 22311,
+    "sha256": "c3ed9f825d59a267031a056aa4b981c2693b0e6953b181c309a61e22c90ed301",
+    "size_bytes": 22310,
     "sheets": [
       {
         "name": "企业档案",
@@ -68,7 +68,7 @@
     }
   },
   "preview": {
-    "upload_id": "7da7835a-7861-4f19-ab1a-f8dac7dc7a72",
+    "upload_id": "9afbd855-556a-4e4d-ae4d-5d982c48ac1e",
     "mapping": {
       "sheets": {
         "企业档案": {
@@ -230,7 +230,7 @@
     }
   },
   "job": {
-    "job_id": "9816d409-0695-494b-b07d-cb99812210b8",
+    "job_id": "b91b10c7-2075-43fc-ab25-fee6cff8f072",
     "status": "succeeded",
     "progress": {
       "processed_rows": 360,
@@ -245,7 +245,7 @@
       "error_rows": 8
     },
     "failure_reason": null,
-    "started_at": "2026-12-08T13:10:05.934098",
-    "finished_at": "2026-12-08T13:10:06.091633"
+    "started_at": "2026-12-08T13:54:01.121869",
+    "finished_at": "2026-12-08T13:54:01.310106"
   }
 }

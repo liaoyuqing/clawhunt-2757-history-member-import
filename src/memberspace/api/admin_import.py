@@ -233,27 +233,13 @@ def create_job(
             detail={"message": "字段映射未通过校验，未创建导入任务", "issues": blocking},
         )
 
-    options = dict(payload.options or {})
-    slowdown = options.get("slowdown_ms_per_row", 0)
-    if slowdown:
-        if not settings.allow_test_hooks:
-            raise HTTPException(
-                status_code=400,
-                detail="慢任务测试钩子未启用：仅当 IMPORT_ALLOW_TEST_HOOKS=1 时允许 slowdown_ms_per_row",
-            )
-        if not isinstance(slowdown, int) or isinstance(slowdown, bool) or slowdown < 0 or slowdown > settings.max_slowdown_ms_per_row:
-            raise HTTPException(
-                status_code=422,
-                detail=f"slowdown_ms_per_row 必须是 0..{settings.max_slowdown_ms_per_row} 的整数",
-            )
-
     job = ImportJob(
         org_id=settings.org_id,
         site_id=settings.site_id,
         upload_id=upload.id,
         status="pending",
         mapping_json=json.dumps(mapping, ensure_ascii=False),
-        options_json=json.dumps(options, ensure_ascii=False),
+        options_json="{}",
         created_by="admin",
     )
     session.add(job)

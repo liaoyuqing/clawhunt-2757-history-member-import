@@ -36,6 +36,18 @@ def test_computed_counts_match_the_manifest(workbook_path, manifest) -> None:
     assert rejected == expected
 
 
+def test_independent_script_derives_its_own_denominators(workbook_path) -> None:
+    """The independent side re-decides validity/duplicates; denominators are 92/260."""
+    computed = compute(workbook_path)
+    fields = {field["key"]: field for field in computed["completeness"]["fields"]}
+    assert computed["counts"]["company_rows"] == 100  # source workbook rows
+    assert computed["counts"]["companies_rejected"] == 8  # 5 invalid codes + 3 duplicates
+    assert computed["counts"]["companies_imported"] == 92
+    assert fields["company_name"]["total"] == 92
+    assert fields["contact_name"]["total"] == 260
+    assert fields["contact_phone"]["non_empty"] == 254
+
+
 def test_parity_with_the_system_report_is_exact(import_run) -> None:
     computed = compute(Path(import_run["workbook_path"]))
     checks, diffs = compare(computed, import_run["report"])

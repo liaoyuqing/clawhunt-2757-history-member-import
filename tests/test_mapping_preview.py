@@ -128,37 +128,3 @@ def test_oversized_upload_is_rejected(settings, workbook_path) -> None:
         assert "超出上限" in response.json()["detail"]
     finally:
         application.state.job_runner.shutdown(wait=False)
-
-
-def test_slowdown_hook_requires_the_test_flag(settings, workbook_path, api, client, admin_headers) -> None:
-    upload = _upload(client, api, workbook_path)
-    guarded = replace(settings, allow_test_hooks=False)
-    application = create_app(guarded)
-    try:
-        with TestClient(application) as other:
-            other_upload = other.post(
-                "/admin/import/uploads",
-                files={"file": ("history_members.xlsx", workbook_path.read_bytes(), "application/octet-stream")},
-                headers=admin_headers,
-            ).json()
-            response = other.post(
-                "/admin/import/jobs",
-                json={"upload_id": other_upload["upload_id"], "options": {"slowdown_ms_per_row": 5}},
-                headers=admin_headers,
-            )
-        assert response.status_code == 400
-        assert "IMPORT_ALLOW_TEST_HOOKS" in response.json()["detail"]
-    finally:
-        application.state.job_runner.shutdown(wait=False)
-    assert upload["upload_id"]
-
-
-def test_slowdown_bounds(api, client, admin_headers, workbook_path) -> None:
-    upload = _upload(client, api, workbook_path)
-    too_big = client.post(
-        "/admin/import/jobs",
-        json={"upload_id": upload["upload_id"], "options": {"slowdown_ms_per_row": 10_000}},
-        headers=admin_headers,
-    )
-    assert too_big.status_code == 422
-    assert "slowdown_ms_per_row" in too_big.json()["detail"]

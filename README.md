@@ -132,8 +132,9 @@ python scripts/evidence_run.py --out docs/evidence
   间隔、任务 ID、最后状态与进度，并指向排查方向（S2-IMP 服务或调大预算）。
 - 测试里把间隔压到毫秒级以免真等两分钟，但断言「恰好 60 次」「第 60 次后不再 sleep」「消息内容」，
   生产默认值由 `test_production_defaults_are_sixty_attempts_and_two_seconds` 锁定。
-- 慢任务由测试钩子构造：创建任务时带 `options.slowdown_ms_per_row`，仅当 `IMPORT_ALLOW_TEST_HOOKS=1`
-  时接受，取值范围 0..`IMPORT_MAX_SLOWDOWN_MS_PER_ROW`（默认 500），生产默认关闭。
+- 慢任务只在测试里由 Python 侧注入：`create_app(settings, per_row_delay_seconds=0.003)` 让后台导入
+  每行多睡 3 ms，用来把任务拖到轮询预算之外。公开的 HTTP 接口没有任何耗时参数——`JobCreateRequest`
+  设置了 `extra="forbid"`，带 `options` / `slowdown_ms_per_row` 的请求一律 422；生产没有该开关。
 
 ## 生产对接说明
 
@@ -159,7 +160,7 @@ python -m pytest -q
 | --- | --- |
 | `tests/test_fixture_factory.py` | 100/260 规模、5 种信用代码缺陷、3 行重复、6 人缺手机号、同种子同摘要、表头与单元格值、Excel 行号口径 |
 | `tests/test_validators.py` | GB 32100 校验位、长度/非法字符告警、手机号归一化与非法值、日期多格式、布尔与文本归一化 |
-| `tests/test_mapping_preview.py` | 默认映射零阻塞、必填缺失 422、未知字段警告、列缺失阻塞、样本行上限、空文件/坏文件/超限上传、慢任务钩子开关与取值范围 |
+| `tests/test_mapping_preview.py` | 默认映射零阻塞、必填缺失 422、未知字段警告、列缺失阻塞、样本行上限、空文件/坏文件/超限上传 |
 | `tests/test_e2e_import.py` | 上传→预览→建任务→轮询→报告全链路：92/8/6 断言、错误行号与原因、CSV/JSON 报告、未完成 409、鉴权 401、404、10 家抽样逐字段比对、独立脚本差为 0 |
 | `tests/test_completeness_parity.py` | 独立脚本不 import 被测包、计数与错误行一致、比率 6 位小数、负向对照（改一行即报差异）、CLI 退出码 |
 | `tests/test_slow_job_timeout.py` | 默认 60×2s、终态即返回、恰好 60 次后超时、最后不 sleep、真实慢任务超时后仍能成功、卡死状态源被明确报错 |
@@ -188,5 +189,6 @@ python -m pytest -q
 - 字段映射是表头别名启发式（`src/memberspace/services/mapping.py`），不做下拉选择 UI；列缺失/未知列
   只报问题，不自动改写用户文件。
 - 报告 CSV 只含汇总、六项完整度与错误明细，不逐行导出全部成功企业；需要全量数据请走 S2-CRM。
-- 慢任务钩子只在测试环境开启，生产配置下带 `slowdown_ms_per_row` 会被 400 拒绝。
+- 公开接口不接受任何客户端耗时参数（`JobCreateRequest` 拒绝未知字段）；慢任务延迟只在测试与证据脚本里通过
+  `create_app(per_row_delay_seconds=...)` 注入，生产不提供该入口。
 - 成员关系数据（入会时间等）按字符串日期存储，未引入时区；跨时区场景需在 S2-CRM 侧统一。
